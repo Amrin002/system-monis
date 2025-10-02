@@ -28,8 +28,17 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/admin');
+        $user = $request->user();
+        $request->session()->forget('url.intended');
+
+        return match ($user->role) {
+            'admin' => redirect('/admin'),
+            'guru' => redirect('/guru'),
+            'orangtua' => redirect('/orangtua'),
+            default => redirect('/'),
+        };
     }
+
 
     /**
      * Destroy an authenticated session.
@@ -42,6 +51,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }
